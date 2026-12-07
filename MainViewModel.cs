@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -27,6 +28,12 @@ namespace BudgetSuite
             add => CommandManager.RequerySuggested += value;
             remove => CommandManager.RequerySuggested -= value;
         }
+    }
+
+    public sealed class HistoryMonthOption
+    {
+        public string Key { get; init; } = string.Empty;
+        public string Display { get; init; } = string.Empty;
     }
 
     public class MainViewModel : INotifyPropertyChanged
@@ -193,14 +200,16 @@ namespace BudgetSuite
         public string DescPlaceholderText => TransactionMode switch
         {
             "수입" => "예: 알바비, 중고거래 당근 정산, 용돈, 캐시백 등",
-            "이체" => "예: 구직촉진수당 분배, 투자금 이동 등 (비워두면 자동 입력)",
+            "이체" => IsTransferFromAccount
+                ? "예: 카카오페이머니 회수, 투자금 출금 등 (비워두면 자동 입력)"
+                : "예: 구직촉진수당 분배, 투자금 이동 등 (비워두면 자동 입력)",
             _ => "예: 점심 식사, 커피, 편의점 등"
         };
 
         public string MethodLabelText => TransactionMode switch
         {
             "수입" => "입금 계좌/수단",
-            "이체" => "이체 대상 계좌",
+            "이체" => IsTransferFromAccount ? "출금 계좌 (→ 통장)" : "이체 대상 계좌 (통장 →)",
             _ => "결제 수단"
         };
 
@@ -276,6 +285,26 @@ namespace BudgetSuite
 
         public bool IsTransferKakaoSelected => TransferTarget == "카카오페이머니";
         public bool IsTransferKiwoomSelected => TransferTarget == "키움증권계좌";
+
+        private string _transferDirection = "출금"; // "출금" (통장 → 계좌), "입금" (계좌 → 통장)
+        public string TransferDirection
+        {
+            get => _transferDirection;
+            set
+            {
+                string normalized = value == "입금" ? "입금" : "출금";
+                if (_transferDirection == normalized) return;
+                _transferDirection = normalized;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsTransferToAccount));
+                OnPropertyChanged(nameof(IsTransferFromAccount));
+                OnPropertyChanged(nameof(MethodLabelText));
+                OnPropertyChanged(nameof(DescPlaceholderText));
+            }
+        }
+
+        public bool IsTransferToAccount => TransferDirection != "입금";
+        public bool IsTransferFromAccount => TransferDirection == "입금";
         #endregion
 
         #region 연산 프로퍼티 (Defender)
@@ -296,9 +325,12 @@ namespace BudgetSuite
         public decimal SpentTodayCash => TodayExpenses.Where(x => (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType)) && (x.PaymentMethod == "현금/체크" || x.PaymentMethod.Contains("현금"))).Sum(x => x.Amount);
         public decimal IncomeTodayCash => TodayExpenses.Where(x => x.ItemType == "수입" && (x.PaymentMethod == "현금/체크" || x.PaymentMethod.Contains("현금"))).Sum(x => x.Amount);
 
+        private static bool IsReverseTransfer(string? method) =>
+            !string.IsNullOrEmpty(method) && method.Contains("→통장");
+
         private static bool IsPointInflow(ExpenseItem x) =>
             (x.ItemType == "수입" && !x.PaymentMethod.Contains("현금")) ||
-            (x.ItemType == "이체" && x.PaymentMethod.Contains("카카오"));
+            (x.ItemType == "이체" && x.PaymentMethod.Contains("카카오") && !IsReverseTransfer(x.PaymentMethod));
 
         // 오늘 포인트 지출, 유입 및 이체 총액
         public decimal SpentTodayPoints => TodayExpenses.Where(x => (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType)) && !x.PaymentMethod.Contains("현금")).Sum(x => x.Amount);
@@ -350,12 +382,54 @@ namespace BudgetSuite
         #endregion
 
         #region 연산 프로퍼티 (Monthly Analytics)
+        public ObservableCollection<HistoryMonthOption> AvailableHistoryMonths { get; } = [];
+
+        private string _selectedHistoryMonth = DateTime.Today.ToString("yyyy-MM");
+        public string SelectedHistoryMonth
+        {
+            get => _selectedHistoryMonth;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value) || _selectedHistoryMonth == value) return;
+                _selectedHistoryMonth = value;
+                RefreshMonthlyHistoryOnly();
+                OnAnalyticsChanged();
+            }
+        }
+
+        public bool IsViewingCurrentMonth => SelectedHistoryMonth == DateTime.Today.ToString("yyyy-MM");
+        public bool CanGoNextHistoryMonth => string.CompareOrdinal(SelectedHistoryMonth, DateTime.Today.ToString("yyyy-MM")) < 0;
+        public string HistoryIncomeCardTitle => IsViewingCurrentMonth ? "이번 달 총 수입" : $"{GetSelectedHistoryMonthNumber()}월 총 수입";
+        public string HistorySpentCardTitle => IsViewingCurrentMonth ? "이번 달 총 지출" : $"{GetSelectedHistoryMonthNumber()}월 총 지출";
+
+        private int GetSelectedHistoryMonthNumber()
+        {
+            if (DateTime.TryParseExact(SelectedHistoryMonth, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+                return dt.Month;
+            return DateTime.Today.Month;
+        }
+
+        private static string FormatMonthDisplay(string ym)
+        {
+            if (!DateTime.TryParseExact(ym, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+                return ym;
+            string curMonth = DateTime.Today.ToString("yyyy-MM");
+            return ym == curMonth ? $"{dt.Year}년 {dt.Month}월 (이번 달)" : $"{dt.Year}년 {dt.Month}월";
+        }
+
+        private static string ShiftMonthString(string ym, int deltaMonths)
+        {
+            if (!DateTime.TryParseExact(ym, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+                dt = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            return dt.AddMonths(deltaMonths).ToString("yyyy-MM");
+        }
+
         public decimal MonthTotalSpent
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                return _allExpenses.Where(x => x.Date.StartsWith(curMonth) && (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType))).Sum(x => x.Amount);
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth) && (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType))).Sum(x => x.Amount);
             }
         }
 
@@ -363,8 +437,8 @@ namespace BudgetSuite
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                return _allExpenses.Where(x => x.Date.StartsWith(curMonth) && x.ItemType == "수입").Sum(x => x.Amount);
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth) && x.ItemType == "수입").Sum(x => x.Amount);
             }
         }
 
@@ -372,8 +446,8 @@ namespace BudgetSuite
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                return _allExpenses.Where(x => x.Date.StartsWith(curMonth) && x.ItemType == "수입" && (x.PaymentMethod == "현금/체크" || x.PaymentMethod.Contains("현금"))).Sum(x => x.Amount);
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth) && x.ItemType == "수입" && (x.PaymentMethod == "현금/체크" || x.PaymentMethod.Contains("현금"))).Sum(x => x.Amount);
             }
         }
 
@@ -381,8 +455,8 @@ namespace BudgetSuite
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                return _allExpenses.Where(x => x.Date.StartsWith(curMonth) && IsPointInflow(x)).Sum(x => x.Amount);
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth) && IsPointInflow(x)).Sum(x => x.Amount);
             }
         }
 
@@ -390,8 +464,8 @@ namespace BudgetSuite
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                return _allExpenses.Where(x => x.Date.StartsWith(curMonth) && x.ItemType == "이체").Sum(x => x.Amount);
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth) && x.ItemType == "이체").Sum(x => x.Amount);
             }
         }
 
@@ -399,8 +473,8 @@ namespace BudgetSuite
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                return _allExpenses.Where(x => x.Date.StartsWith(curMonth) && (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType)) && x.PaymentMethod == "현금/체크").Sum(x => x.Amount);
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth) && (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType)) && x.PaymentMethod == "현금/체크").Sum(x => x.Amount);
             }
         }
 
@@ -408,8 +482,8 @@ namespace BudgetSuite
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                return _allExpenses.Where(x => x.Date.StartsWith(curMonth) && (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType)) && x.PaymentMethod != "현금/체크").Sum(x => x.Amount);
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth) && (x.ItemType == "지출" || string.IsNullOrEmpty(x.ItemType)) && x.PaymentMethod != "현금/체크").Sum(x => x.Amount);
             }
         }
 
@@ -417,13 +491,12 @@ namespace BudgetSuite
         {
             get
             {
-                string curMonth = DateTime.Today.ToString("yyyy-MM");
-                int days = _allExpenses.Where(x => x.Date.StartsWith(curMonth)).Select(x => x.Date).Distinct().Count();
-                return days <= 0 ? 1 : days;
+                string targetMonth = SelectedHistoryMonth;
+                return _allExpenses.Where(x => x.Date.StartsWith(targetMonth)).Select(x => x.Date).Distinct().Count();
             }
         }
 
-        public decimal MonthDailyAvgCash => MonthCashSpent / MonthRecordedDays;
+        public decimal MonthDailyAvgCash => MonthRecordedDays > 0 ? MonthCashSpent / MonthRecordedDays : 0m;
         #endregion
 
         #region 커맨드
@@ -433,6 +506,12 @@ namespace BudgetSuite
         public ICommand SetTransactionModeCommand { get; }
         public ICommand SelectPaymentMethodCommand { get; }
         public ICommand SelectTransferTargetCommand { get; }
+        public ICommand SetTransferDirectionCommand { get; }
+
+        // 월간 분석 조회 월 이동 커맨드
+        public ICommand PrevHistoryMonthCommand { get; }
+        public ICommand NextHistoryMonthCommand { get; }
+        public ICommand ResetHistoryMonthCommand { get; }
 
         public ICommand DeleteTodayExpenseCommand { get; }
         public ICommand DeleteHistoryExpenseCommand { get; }
@@ -484,6 +563,31 @@ namespace BudgetSuite
             {
                 if (param is string target)
                     TransferTarget = target;
+            });
+
+            SetTransferDirectionCommand = new RelayCommand(param =>
+            {
+                TransferDirection = param?.ToString() == "입금" ? "입금" : "출금";
+            });
+
+            PrevHistoryMonthCommand = new RelayCommand(_ =>
+            {
+                SelectedHistoryMonth = ShiftMonthString(SelectedHistoryMonth, -1);
+            });
+
+            NextHistoryMonthCommand = new RelayCommand(_ =>
+            {
+                if (CanGoNextHistoryMonth)
+                {
+                    string next = ShiftMonthString(SelectedHistoryMonth, 1);
+                    string curMonth = DateTime.Today.ToString("yyyy-MM");
+                    SelectedHistoryMonth = string.CompareOrdinal(next, curMonth) > 0 ? curMonth : next;
+                }
+            });
+
+            ResetHistoryMonthCommand = new RelayCommand(_ =>
+            {
+                SelectedHistoryMonth = DateTime.Today.ToString("yyyy-MM");
             });
 
             AddTransactionCommand = new RelayCommand(_ => AddTransaction());
@@ -543,7 +647,12 @@ namespace BudgetSuite
                 string currentMonth = DateTime.Today.ToString("yyyy-MM");
                 if (_lastKnownMonth != currentMonth)
                 {
+                    string oldMonth = _lastKnownMonth;
                     _lastKnownMonth = currentMonth;
+                    if (_selectedHistoryMonth == oldMonth)
+                    {
+                        _selectedHistoryMonth = currentMonth;
+                    }
                     foreach (var fe in FixedExpenses)
                     {
                         fe.IsPaid = false;
@@ -713,18 +822,51 @@ namespace BudgetSuite
                 return;
             }
 
+            string baseTarget = string.IsNullOrEmpty(TransferTarget) ? "카카오페이머니" : TransferTarget;
             string targetOrMethod = IsTransferMode
-                ? (string.IsNullOrEmpty(TransferTarget) ? "카카오페이머니" : TransferTarget)
+                ? (IsTransferFromAccount
+                    ? (baseTarget.Contains("카카오") ? "카카오페이→통장" : "키움증권→통장")
+                    : baseTarget)
                 : (string.IsNullOrEmpty(NewPaymentMethod) ? "현금/체크" : NewPaymentMethod);
             string type = TransactionMode;
-            string description = string.IsNullOrWhiteSpace(NewDesc) ? $"{targetOrMethod} 이체" : NewDesc.Trim();
+            string description = string.IsNullOrWhiteSpace(NewDesc)
+                ? (IsTransferFromAccount ? $"{baseTarget} → 통장 이체" : $"{baseTarget} 이체")
+                : NewDesc.Trim();
 
             // 지출 또는 이체 시 잔액 부족 확인
             if (IsExpenseMode || IsTransferMode)
             {
-                decimal available = IsTransferMode ? CurrentBank : GetBalanceFor(targetOrMethod);
-                string sourceName = IsTransferMode ? "통장 잔고" : $"{targetOrMethod} 잔액";
-                if (NewAmount > available)
+                bool shouldCheckBalance = true;
+                decimal available = 0m;
+                string sourceName = string.Empty;
+
+                if (IsTransferMode)
+                {
+                    if (IsTransferFromAccount)
+                    {
+                        if (baseTarget.Contains("카카오"))
+                        {
+                            available = KakaoPayMoney;
+                            sourceName = "카카오페이머니 잔액";
+                        }
+                        else
+                        {
+                            shouldCheckBalance = false; // 외부 계좌(키움증권계좌) 잔액은 앱에서 관리하지 않음
+                        }
+                    }
+                    else
+                    {
+                        available = CurrentBank;
+                        sourceName = "통장 잔고";
+                    }
+                }
+                else
+                {
+                    available = GetBalanceFor(targetOrMethod);
+                    sourceName = $"{targetOrMethod} 잔액";
+                }
+
+                if (shouldCheckBalance && NewAmount > available)
                 {
                     if (MessageBox.Show($"{sourceName}({available:N0}원)보다 큰 금액입니다.\n그래도 등록하시겠습니까? (잔액이 마이너스가 됩니다)",
                             "잔액 부족", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
@@ -744,7 +886,11 @@ namespace BudgetSuite
 
             _allExpenses.Add(newItem);
             TodayExpenses.Insert(0, newItem);
-            MonthlyHistoryExpenses.Insert(0, newItem);
+            EnsureMonthOptionExists(DateTime.Today.ToString("yyyy-MM"));
+            if (IsViewingCurrentMonth)
+            {
+                MonthlyHistoryExpenses.Insert(0, newItem);
+            }
 
             // 실시간 잔고 변경 (지출: 차감, 수입: 가산, 이체: 통장 차감 + 대상 계좌 연동)
             if (IsTransferMode)
@@ -773,10 +919,20 @@ namespace BudgetSuite
             string confirmMsg;
             if (item.ItemType == "이체")
             {
-                string extra = item.PaymentMethod.Contains("카카오")
-                    ? $"되고, 카카오페이머니에서 {item.Amount:N0}원이 차감"
-                    : "";
-                confirmMsg = $"'{item.Description}' (이체 {item.Amount:N0}원) 항목을 삭제하시겠습니까?\n삭제 시 통장 잔고에 {item.Amount:N0}원이 다시 복구{extra}됩니다.";
+                if (IsReverseTransfer(item.PaymentMethod))
+                {
+                    string extra = item.PaymentMethod.Contains("카카오")
+                        ? $"되고, 카카오페이머니에 {item.Amount:N0}원이 다시 복구"
+                        : "";
+                    confirmMsg = $"'{item.Description}' (이체 {item.Amount:N0}원) 항목을 삭제하시겠습니까?\n삭제 시 통장 잔고에서 {item.Amount:N0}원이 차감{extra}됩니다.";
+                }
+                else
+                {
+                    string extra = item.PaymentMethod.Contains("카카오")
+                        ? $"되고, 카카오페이머니에서 {item.Amount:N0}원이 차감"
+                        : "";
+                    confirmMsg = $"'{item.Description}' (이체 {item.Amount:N0}원) 항목을 삭제하시겠습니까?\n삭제 시 통장 잔고에 {item.Amount:N0}원이 다시 복구{extra}됩니다.";
+                }
             }
             else
             {
@@ -841,11 +997,13 @@ namespace BudgetSuite
         }
 
         /// <summary>
-        /// 통장에서 이체 대상 계좌(카카오페이머니, 키움증권계좌 등)로의 자금 이동 반영 및 삭제 시 복구
+        /// 통장과 대상 계좌(카카오페이머니, 키움증권계좌 등) 간의 양방향 자금 이동 반영 및 삭제 시 복구
         /// </summary>
         private void ApplyTransferBalance(string target, decimal amount, bool isRevert)
         {
-            decimal sign = isRevert ? 1m : -1m;
+            decimal sign = IsReverseTransfer(target)
+                ? (isRevert ? -1m : 1m)
+                : (isRevert ? 1m : -1m);
             CurrentBank += sign * amount;
 
             if (target.Contains("카카오"))
@@ -1054,6 +1212,11 @@ namespace BudgetSuite
 
         private void OnAnalyticsChanged()
         {
+            OnPropertyChanged(nameof(SelectedHistoryMonth));
+            OnPropertyChanged(nameof(IsViewingCurrentMonth));
+            OnPropertyChanged(nameof(CanGoNextHistoryMonth));
+            OnPropertyChanged(nameof(HistoryIncomeCardTitle));
+            OnPropertyChanged(nameof(HistorySpentCardTitle));
             OnPropertyChanged(nameof(MonthTotalSpent));
             OnPropertyChanged(nameof(MonthTotalIncome));
             OnPropertyChanged(nameof(MonthCashSpent));
@@ -1358,20 +1521,75 @@ namespace BudgetSuite
             InvestmentPlans.Add(new PlanItem { Name = "카카오머니 (용돈)", Amount = 0m });
         }
 
+        private void EnsureMonthOptionExists(string ym)
+        {
+            if (string.IsNullOrWhiteSpace(ym)) return;
+            if (!AvailableHistoryMonths.Any(m => m.Key == ym))
+            {
+                RebuildAvailableHistoryMonths();
+            }
+        }
+
+        private void RebuildAvailableHistoryMonths()
+        {
+            var months = new HashSet<string>(StringComparer.Ordinal);
+            string currentMonth = DateTime.Today.ToString("yyyy-MM");
+            months.Add(currentMonth);
+            if (!string.IsNullOrWhiteSpace(_selectedHistoryMonth))
+            {
+                months.Add(_selectedHistoryMonth);
+            }
+
+            foreach (var item in _allExpenses)
+            {
+                if (!string.IsNullOrWhiteSpace(item.Date) && item.Date.Length >= 7)
+                {
+                    string ym = item.Date[..7];
+                    if (DateTime.TryParseExact(ym, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    {
+                        months.Add(ym);
+                    }
+                }
+            }
+
+            string keepSelection = _selectedHistoryMonth;
+            AvailableHistoryMonths.Clear();
+            foreach (var ym in months.OrderByDescending(m => m, StringComparer.Ordinal))
+            {
+                AvailableHistoryMonths.Add(new HistoryMonthOption
+                {
+                    Key = ym,
+                    Display = FormatMonthDisplay(ym)
+                });
+            }
+            _selectedHistoryMonth = keepSelection;
+            OnPropertyChanged(nameof(SelectedHistoryMonth));
+        }
+
+        private void RefreshMonthlyHistoryOnly()
+        {
+            EnsureMonthOptionExists(SelectedHistoryMonth);
+            MonthlyHistoryExpenses.Clear();
+            foreach (var item in _allExpenses.Where(x => x.Date.StartsWith(SelectedHistoryMonth)).OrderByDescending(x => x.Date).ThenByDescending(x => x.Time))
+            {
+                MonthlyHistoryExpenses.Add(item);
+            }
+        }
+
         private void RefreshExpenseViews()
         {
             TodayExpenses.Clear();
-            MonthlyHistoryExpenses.Clear();
+            RebuildAvailableHistoryMonths();
 
             string todayStr = DateTime.Today.ToString("yyyy-MM-dd");
-            string currentMonth = DateTime.Today.ToString("yyyy-MM");
 
             foreach (var item in _allExpenses.Where(x => x.Date == todayStr).OrderByDescending(x => x.Time))
             {
                 TodayExpenses.Add(item);
             }
 
-            foreach (var item in _allExpenses.Where(x => x.Date.StartsWith(currentMonth)).OrderByDescending(x => x.Date).ThenByDescending(x => x.Time))
+            MonthlyHistoryExpenses.Clear();
+            foreach (var item in _allExpenses.Where(x => x.Date.StartsWith(SelectedHistoryMonth)).OrderByDescending(x => x.Date).ThenByDescending(x => x.Time))
             {
                 MonthlyHistoryExpenses.Add(item);
             }
