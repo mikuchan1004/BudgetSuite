@@ -21,7 +21,7 @@
 
 ## 🖼️ 스크린샷
 
-![BudgetSuite 스크린샷](docs/screenshot_v1.2.0.png)
+![BudgetSuite 스크린샷](docs/screenshot_v1.2.1.png)
 
 ## 📥 다운로드 및 실행 방법 (일반 사용자용)
 
