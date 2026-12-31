@@ -368,6 +368,56 @@ namespace BudgetSuite
                 return $"절사 전 잔여: {DailyRemainingRaw:N0}원 | 1일 기본 한도: {DailyBaseLimit:N0}원";
             }
         }
+
+        // UI 시각화용 읽기 전용 게이지 프로퍼티 (계산·저장 로직 변경 없음)
+        public double TargetSafetyPercent
+        {
+            get
+            {
+                if (TargetBalance <= 0m) return 100d;
+                double pct = (double)(CurrentBank / TargetBalance * 100m);
+                return Math.Clamp(pct, 0d, 100d);
+            }
+        }
+
+        public bool IsTargetSafe => CurrentBank >= TargetBalance;
+
+        public string TargetSafetyText
+        {
+            get
+            {
+                if (TargetBalance <= 0m) return "목표 미설정";
+                double rawPct = (double)(CurrentBank / TargetBalance * 100m);
+                if (rawPct < 0) rawPct = 0;
+                return CurrentBank >= TargetBalance
+                    ? $"안전 유지 중 ({rawPct:0}%)"
+                    : $"방어선까지 {(TargetBalance - CurrentBank):N0}원 부족 ({rawPct:0}%)";
+            }
+        }
+
+        public double DailySpentPercent
+        {
+            get
+            {
+                if (DailyBaseLimit <= 0m) return SpentTodayCash > 0m ? 100d : 0d;
+                double pct = (double)(SpentTodayCash / DailyBaseLimit * 100m);
+                return Math.Clamp(pct, 0d, 100d);
+            }
+        }
+
+        public bool IsDailyOverLimit => DailyBaseLimit > 0m && SpentTodayCash > DailyBaseLimit;
+
+        public string DailySpentPercentText
+        {
+            get
+            {
+                if (DailyBaseLimit <= 0m) return SpentTodayCash > 0m ? "한도 초과" : "0% 사용";
+                double rawPct = (double)(SpentTodayCash / DailyBaseLimit * 100m);
+                return rawPct > 100d
+                    ? $"한도 초과 ({rawPct:0}%)"
+                    : $"오늘 한도 {rawPct:0}% 사용";
+            }
+        }
         #endregion
 
         #region 연산 프로퍼티 (Planner)
@@ -379,6 +429,19 @@ namespace BudgetSuite
         public decimal PaidFixedExpenses => FixedExpenses.Where(x => x.IsPaid).Sum(x => x.Amount);
         public decimal NetRemainingFunds => AccountBalance - TotalFixedExpenses;
         public decimal FinalEmergencyFund => NetRemainingFunds;
+
+        // UI 시각화용 고정지출 납부 진행률 (읽기 전용)
+        public double FixedPaidPercent
+        {
+            get
+            {
+                if (TotalFixedExpenses <= 0m) return 0d;
+                return Math.Clamp((double)(PaidFixedExpenses / TotalFixedExpenses * 100m), 0d, 100d);
+            }
+        }
+
+        public string FixedPaidSummaryText =>
+            $"{FixedExpenses.Count(x => x.IsPaid)}/{FixedExpenses.Count}건 완료 ({FixedPaidPercent:0}%)";
         #endregion
 
         #region 연산 프로퍼티 (Monthly Analytics)
@@ -497,6 +560,33 @@ namespace BudgetSuite
         }
 
         public decimal MonthDailyAvgCash => MonthRecordedDays > 0 ? MonthCashSpent / MonthRecordedDays : 0m;
+
+        // UI 시각화용 월간 비율 바 프로퍼티 (읽기 전용)
+        public double MonthIncomeBarPercent
+        {
+            get
+            {
+                decimal total = MonthTotalIncome + MonthTotalSpent;
+                if (total <= 0m) return 0d;
+                return Math.Clamp((double)(MonthTotalIncome / total * 100m), 0d, 100d);
+            }
+        }
+
+        public string MonthIncomeShareText => (MonthTotalIncome + MonthTotalSpent) <= 0m ? "수입 0%" : $"수입 {MonthIncomeBarPercent:0}%";
+        public string MonthSpentShareText => (MonthTotalIncome + MonthTotalSpent) <= 0m ? "지출 0%" : $"지출 {(100d - MonthIncomeBarPercent):0}%";
+
+        public double MonthCashSpentBarPercent
+        {
+            get
+            {
+                decimal total = MonthCashSpent + MonthPointSpent;
+                if (total <= 0m) return 0d;
+                return Math.Clamp((double)(MonthCashSpent / total * 100m), 0d, 100d);
+            }
+        }
+
+        public string MonthCashShareText => (MonthCashSpent + MonthPointSpent) <= 0m ? "현금 0%" : $"현금 {MonthCashSpentBarPercent:0}%";
+        public string MonthPointShareText => (MonthCashSpent + MonthPointSpent) <= 0m ? "포인트 0%" : $"포인트 {(100d - MonthCashSpentBarPercent):0}%";
         #endregion
 
         #region 커맨드
@@ -1183,6 +1273,12 @@ namespace BudgetSuite
             OnPropertyChanged(nameof(DailyRemainingRaw));
             OnPropertyChanged(nameof(DailyAvailableRounded));
             OnPropertyChanged(nameof(DailyStatusMessage));
+            OnPropertyChanged(nameof(TargetSafetyPercent));
+            OnPropertyChanged(nameof(IsTargetSafe));
+            OnPropertyChanged(nameof(TargetSafetyText));
+            OnPropertyChanged(nameof(DailySpentPercent));
+            OnPropertyChanged(nameof(IsDailyOverLimit));
+            OnPropertyChanged(nameof(DailySpentPercentText));
 
             SaveData();
         }
@@ -1197,6 +1293,8 @@ namespace BudgetSuite
             OnPropertyChanged(nameof(PaidFixedExpenses));
             OnPropertyChanged(nameof(NetRemainingFunds));
             OnPropertyChanged(nameof(FinalEmergencyFund));
+            OnPropertyChanged(nameof(FixedPaidPercent));
+            OnPropertyChanged(nameof(FixedPaidSummaryText));
             OnPropertyChanged(nameof(CurrentBank));
 
             // 방어기 실시간 한도 재계산 알림
@@ -1206,6 +1304,12 @@ namespace BudgetSuite
             OnPropertyChanged(nameof(DailyRemainingRaw));
             OnPropertyChanged(nameof(DailyAvailableRounded));
             OnPropertyChanged(nameof(DailyStatusMessage));
+            OnPropertyChanged(nameof(TargetSafetyPercent));
+            OnPropertyChanged(nameof(IsTargetSafe));
+            OnPropertyChanged(nameof(TargetSafetyText));
+            OnPropertyChanged(nameof(DailySpentPercent));
+            OnPropertyChanged(nameof(IsDailyOverLimit));
+            OnPropertyChanged(nameof(DailySpentPercentText));
 
             SaveData();
         }
@@ -1226,6 +1330,12 @@ namespace BudgetSuite
             OnPropertyChanged(nameof(MonthTransferTotal));
             OnPropertyChanged(nameof(MonthRecordedDays));
             OnPropertyChanged(nameof(MonthDailyAvgCash));
+            OnPropertyChanged(nameof(MonthIncomeBarPercent));
+            OnPropertyChanged(nameof(MonthIncomeShareText));
+            OnPropertyChanged(nameof(MonthSpentShareText));
+            OnPropertyChanged(nameof(MonthCashSpentBarPercent));
+            OnPropertyChanged(nameof(MonthCashShareText));
+            OnPropertyChanged(nameof(MonthPointShareText));
         }
         #endregion
 
@@ -1354,8 +1464,16 @@ namespace BudgetSuite
 
                 if (DatabaseService.IsConfigured)
                 {
-                    CloudSyncStatusText = $"✓ 동기화 완료 ({DateTime.Now:HH:mm:ss})";
-                    IsCloudConnected = true;
+                    if (DatabaseService.HasLoadedFromDatabase)
+                    {
+                        CloudSyncStatusText = $"✓ 동기화 완료 ({DateTime.Now:HH:mm:ss})";
+                        IsCloudConnected = true;
+                    }
+                    else
+                    {
+                        CloudSyncStatusText = "⚠️ DB 연결 실패 (로컬 보호 모드)";
+                        IsCloudConnected = false;
+                    }
                 }
                 else
                 {
@@ -1621,10 +1739,45 @@ namespace BudgetSuite
                 File.WriteAllText(SaveFilePath, json);
                 _lastSyncTime = File.GetLastWriteTimeUtc(SaveFilePath);
 
-                // Save to Cloud DB asynchronously (Zero UI lag)
+                // Save to Cloud DB asynchronously (Zero UI lag, strictly serialized & guarded)
                 if (DatabaseService.IsConfigured)
                 {
-                    DatabaseService.SaveToDatabaseAsync(data);
+                    if (!DatabaseService.HasLoadedFromDatabase)
+                    {
+                        CloudSyncStatusText = "⚠️ DB 미연결 (클라우드 덮어쓰기 차단)";
+                        IsCloudConnected = false;
+                        return;
+                    }
+
+                    DatabaseService.SaveToDatabaseAsync(data, result =>
+                    {
+                        Application.Current?.Dispatcher?.Invoke(() =>
+                        {
+                            switch (result.Status)
+                            {
+                                case DbSaveStatus.Success:
+                                    CloudSyncStatusText = $"✓ 동기화 완료 ({DateTime.Now:HH:mm:ss})";
+                                    IsCloudConnected = true;
+                                    break;
+                                case DbSaveStatus.Conflict:
+                                    CloudSyncStatusText = "⚠️ 원격 변경 감지 — 최신화 중...";
+                                    _ = RefreshFromCloudAsync(false);
+                                    break;
+                                case DbSaveStatus.BlockedMassDelete:
+                                    CloudSyncStatusText = "🛡️ 비정상 삭제 차단됨";
+                                    MessageBox.Show(result.Message, "데이터 보호 알림", MessageBoxButton.OK, MessageBoxImage.Warning);
+                                    break;
+                                case DbSaveStatus.SkippedNotLoaded:
+                                    CloudSyncStatusText = "⚠️ DB 미연결 (저장 보류)";
+                                    IsCloudConnected = false;
+                                    break;
+                                case DbSaveStatus.Error:
+                                    CloudSyncStatusText = "⚠️ 클라우드 저장 실패";
+                                    IsCloudConnected = false;
+                                    break;
+                            }
+                        });
+                    });
                 }
             }
             catch { }

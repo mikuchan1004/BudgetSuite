@@ -3,11 +3,29 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using MySqlConnector;
 
 namespace BudgetSuite
 {
+    public enum DbSaveStatus
+    {
+        Success,
+        SkippedNotConfigured,
+        SkippedNotLoaded,
+        Conflict,
+        BlockedMassDelete,
+        Error
+    }
+
+    public sealed class DbSaveResult
+    {
+        public DbSaveStatus Status { get; init; }
+        public string Message { get; init; } = string.Empty;
+        public DateTime? UpdatedAt { get; init; }
+    }
+
     public static class DatabaseService
     {
         private sealed class DbConfig
@@ -21,8 +39,10 @@ namespace BudgetSuite
         }
 
         private static readonly string? ConnectionString = LoadConnectionString();
+        private static readonly SemaphoreSlim SaveLock = new(1, 1);
 
         public static bool IsConfigured => !string.IsNullOrEmpty(ConnectionString);
+        public static bool HasLoadedFromDatabase { get; private set; } = false;
 
         public static DateTime LastDbUpdatedTime { get; set; } = DateTime.MinValue;
 
@@ -143,6 +163,7 @@ namespace BudgetSuite
                         LastDbUpdatedTime = reader.GetDateTime(5);
                     }
                 }
+                HasLoadedFromDatabase = true;
 
                 // 2. Transactions
                 reader.NextResult();
@@ -215,20 +236,100 @@ namespace BudgetSuite
             }
         }
 
-        public static void SaveToDatabaseAsync(AppData data)
+        public static void SaveToDatabaseAsync(AppData data, Action<DbSaveResult>? onCompleted = null)
         {
             if (!IsConfigured) return;
-            Task.Run(() => SaveToDatabase(data));
+
+            // Snapshot data so background serialization never races with UI collection mutations
+            var snapshot = new AppData
+            {
+                LastSavedDate = data.LastSavedDate,
+                LastActivateMonth = data.LastActivateMonth,
+                CurrentBank = data.CurrentBank,
+                TargetBalance = data.TargetBalance,
+                HoldAmount = data.HoldAmount,
+                IncludeUnpaidFixed = data.IncludeUnpaidFixed,
+                NaverPoints = data.NaverPoints,
+                KakaoPayMoney = data.KakaoPayMoney,
+                AllExpenseHistory = data.AllExpenseHistory != null ? new List<ExpenseItem>(data.AllExpenseHistory) : [],
+                FixedExpenses = data.FixedExpenses != null ? new List<FixedExpenseItem>(data.FixedExpenses) : [],
+                IncomePlans = data.IncomePlans != null ? new List<PlanItem>(data.IncomePlans) : [],
+                InvestmentPlans = data.InvestmentPlans != null ? new List<PlanItem>(data.InvestmentPlans) : []
+            };
+
+            Task.Run(() =>
+            {
+                var result = SaveToDatabase(snapshot);
+                onCompleted?.Invoke(result);
+            });
         }
 
-        public static void SaveToDatabase(AppData data)
+        public static DbSaveResult SaveToDatabase(AppData data, bool allowMassDelete = false)
         {
-            if (!IsConfigured) return;
+            if (!IsConfigured)
+            {
+                return new DbSaveResult { Status = DbSaveStatus.SkippedNotConfigured, Message = "DB 설정 없음" };
+            }
+
+            // Never allow an unloaded/offline local cache to overwrite the cloud DB
+            if (!HasLoadedFromDatabase)
+            {
+                return new DbSaveResult
+                {
+                    Status = DbSaveStatus.SkippedNotLoaded,
+                    Message = "DB 초기 로드 전이므로 클라우드 덮어쓰기를 차단했습니다."
+                };
+            }
+
+            SaveLock.Wait();
             try
             {
                 using var conn = new MySqlConnection(ConnectionString);
                 conn.Open();
                 using var trans = conn.BeginTransaction();
+
+                // 0-A. Optimistic concurrency check (reject overwriting newer remote changes)
+                DateTime? serverUpdatedAt = null;
+                using (var checkCmd = new MySqlCommand("SELECT updated_at FROM wallets WHERE id = 1 LIMIT 1 FOR UPDATE;", conn, trans))
+                {
+                    var ts = checkCmd.ExecuteScalar();
+                    if (ts != null && ts != DBNull.Value)
+                    {
+                        serverUpdatedAt = Convert.ToDateTime(ts);
+                    }
+                }
+
+                if (serverUpdatedAt.HasValue && LastDbUpdatedTime != DateTime.MinValue && serverUpdatedAt.Value > LastDbUpdatedTime)
+                {
+                    trans.Rollback();
+                    return new DbSaveResult
+                    {
+                        Status = DbSaveStatus.Conflict,
+                        Message = "다른 기기에서 먼저 저장된 최신 데이터가 있어 덮어쓰기를 중단했습니다.",
+                        UpdatedAt = serverUpdatedAt
+                    };
+                }
+
+                // 0-B. Mass-delete guard (block abnormal sudden drop in transaction count)
+                int existingTxCount = 0;
+                using (var cntCmd = new MySqlCommand("SELECT COUNT(*) FROM transactions;", conn, trans))
+                {
+                    existingTxCount = Convert.ToInt32(cntCmd.ExecuteScalar());
+                }
+
+                var txList = data.AllExpenseHistory ?? [];
+                if (!allowMassDelete &&
+                    ((existingTxCount >= 5 && txList.Count == 0) ||
+                     (existingTxCount >= 10 && txList.Count < existingTxCount * 0.5)))
+                {
+                    trans.Rollback();
+                    return new DbSaveResult
+                    {
+                        Status = DbSaveStatus.BlockedMassDelete,
+                        Message = $"비정상적인 거래 내역 급감 감지 (DB {existingTxCount}건 → 저장 {txList.Count}건). 덮어쓰기를 차단했습니다.",
+                        UpdatedAt = serverUpdatedAt
+                    };
+                }
 
                 // 1. Wallets
                 using (var cmd = new MySqlCommand(@"
@@ -316,7 +417,6 @@ namespace BudgetSuite
                     cmd.ExecuteNonQuery();
                 }
 
-                var txList = data.AllExpenseHistory ?? [];
                 if (txList.Count > 0)
                 {
                     var sb = new StringBuilder("INSERT INTO transactions (tx_date, tx_time, item_type, description, amount, payment_method) VALUES ");
@@ -338,20 +438,38 @@ namespace BudgetSuite
 
                 trans.Commit();
 
+                DateTime? newTs = null;
                 try
                 {
                     using var tsCmd = new MySqlCommand("SELECT updated_at FROM wallets WHERE id = 1 LIMIT 1;", conn);
                     var ts = tsCmd.ExecuteScalar();
                     if (ts != null && ts != DBNull.Value)
                     {
-                        LastDbUpdatedTime = Convert.ToDateTime(ts);
+                        newTs = Convert.ToDateTime(ts);
+                        LastDbUpdatedTime = newTs.Value;
                     }
                 }
                 catch { }
+
+                return new DbSaveResult
+                {
+                    Status = DbSaveStatus.Success,
+                    Message = "저장 완료",
+                    UpdatedAt = newTs
+                };
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"[DatabaseService] Save error: {ex.Message}");
+                return new DbSaveResult
+                {
+                    Status = DbSaveStatus.Error,
+                    Message = ex.Message
+                };
+            }
+            finally
+            {
+                SaveLock.Release();
             }
         }
 
