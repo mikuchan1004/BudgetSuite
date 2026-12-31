@@ -16,17 +16,17 @@
     <Window.Resources>
         <conv:CurrencyConverter x:Key="CurrencyConv" />
 
-        <!-- 소프트 화이트 글래스 카드 스타일 (배경 일러스트가 또렷하게 비치는 얇은 유리 카드) -->
+        <!-- 소프트 화이트 글래스 카드 스타일 (배경 일러스트와 가독성의 황금 밸런스) -->
         <Style x:Key="GlassCard" TargetType="Border">
-            <Setter Property="Background" Value="#6EFFFFFF"/>
+            <Setter Property="Background" Value="#94FFFFFF"/>
             <Setter Property="CornerRadius" Value="14"/>
             <Setter Property="Padding" Value="16"/>
             <Setter Property="Margin" Value="0,0,0,12"/>
-            <Setter Property="BorderBrush" Value="#CCFFFFFF"/>
+            <Setter Property="BorderBrush" Value="#B3FFFFFF"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Effect">
                 <Setter.Value>
-                    <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.08" Color="#334155"/>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.10" Color="#334155"/>
                 </Setter.Value>
             </Setter>
         </Style>
@@ -105,13 +105,13 @@
             </Setter>
         </Style>
 
-        <!-- 텍스트박스 공통 스타일 (깔끔한 라이트 입력창) -->
+        <!-- 텍스트박스 공통 스타일 (깔끔한 반투명 라이트 입력창) -->
         <Style TargetType="TextBox">
             <Setter Property="Height" Value="34"/>
-            <Setter Property="Background" Value="#F8FAFC"/>
-            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="Background" Value="#B8FFFFFF"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="CaretBrush" Value="#3B82F6"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderBrush" Value="#99CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,3"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -244,12 +244,12 @@
 
         <!-- 데이터그리드 헤더 스타일 -->
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#E6F1F5F9"/>
+            <Setter Property="Background" Value="#A6F1F5F9"/>
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="BorderBrush" Value="#99CBD5E1"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
         </Style>
 
@@ -289,9 +289,9 @@
         <!-- 모던 라이트 콤보박스 스타일 -->
         <Style TargetType="ComboBox">
             <Setter Property="Height" Value="34"/>
-            <Setter Property="Background" Value="#F8FAFC"/>
-            <Setter Property="Foreground" Value="#1E293B"/>
-            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="#B8FFFFFF"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="BorderBrush" Value="#99CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -400,7 +400,7 @@
 
         <Style TargetType="DataGridCell">
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="6,7"/>
+            <Setter Property="Padding" Value="8,8"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
@@ -427,13 +427,13 @@
                VerticalAlignment="Top"
                Opacity="1.0"/>
 
-        <!-- [2] 초경량 소프트 아이보리/스카이 그라데이션 오버레이 -->
+        <!-- [2] 소프트 아이보리/스카이 밝은 베일 오버레이 (황금 밸런스: 약 15~18%로 배경 색감을 선명하게 유지) -->
         <Border>
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#0AEEF4FF" Offset="0"/>
-                    <GradientStop Color="#10F6F8FC" Offset="0.5"/>
-                    <GradientStop Color="#14F4F6FB" Offset="1"/>
+                    <GradientStop Color="#26F4F7FC" Offset="0"/>
+                    <GradientStop Color="#29EEF3FB" Offset="0.5"/>
+                    <GradientStop Color="#2EF8FAFD" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
@@ -447,8 +447,8 @@
             </Grid.ColumnDefinitions>
 
             <!-- ================= 좌측 사이드바 패널 ================= -->
-            <Border Grid.Column="0" Background="#7AFFFFFF" CornerRadius="16" Padding="14,18"
-                    BorderBrush="#CCFFFFFF" BorderThickness="1">
+            <Border Grid.Column="0" Background="#94FFFFFF" CornerRadius="16" Padding="14,18"
+                    BorderBrush="#B3FFFFFF" BorderThickness="1">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="22" ShadowDepth="2" Opacity="0.09" Color="#334155"/>
                 </Border.Effect>
@@ -504,7 +504,7 @@
                     <!-- 사이드바 하단 요약 카드 -->
                     <StackPanel Grid.Row="3">
                         <!-- 클라우드 동기화 카드 -->
-                        <Border Background="#94FFFFFF" CornerRadius="10" Padding="10,9" Margin="0,0,0,8" BorderBrush="#CCFFFFFF" BorderThickness="1">
+                        <Border Background="#99FFFFFF" CornerRadius="10" Padding="10,9" Margin="0,0,0,8" BorderBrush="#B3E2E8F0" BorderThickness="1">
                             <StackPanel>
                                 <Grid Margin="0,0,0,4">
                                     <Grid.ColumnDefinitions>
@@ -538,17 +538,17 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="#88ECFDF5" CornerRadius="10" Padding="12,9" Margin="0,0,0,8" BorderBrush="#A7F3D0" BorderThickness="1">
+                        <Border Background="#99ECFDF5" CornerRadius="10" Padding="12,9" Margin="0,0,0,8" BorderBrush="#B3A7F3D0" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="💳 실시간 통장 잔고" FontSize="10.5" Foreground="#047857" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                                <TextBlock Text="{Binding CurrentBank, StringFormat='{}{0:N0} 원'}" FontSize="14.5" Foreground="#059669" FontWeight="ExtraBold"/>
+                                <TextBlock Text="💳 실시간 통장 잔고" FontSize="11.5" Foreground="#047857" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="{Binding CurrentBank, StringFormat='{}{0:N0} 원'}" FontSize="15" Foreground="#059669" FontWeight="ExtraBold"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Background="#88EFF6FF" CornerRadius="10" Padding="12,9" Margin="0" BorderBrush="#BFDBFE" BorderThickness="1">
+                        <Border Background="#99EFF6FF" CornerRadius="10" Padding="12,9" Margin="0" BorderBrush="#B3BFDBFE" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="📅 당월 현황" FontSize="10.5" Foreground="#1D4ED8" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                                <TextBlock Text="{Binding DateInfoText}" FontSize="11.5" Foreground="#2563EB" FontWeight="Bold"/>
+                                <TextBlock Text="📅 당월 현황" FontSize="11.5" Foreground="#1D4ED8" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBlock Text="{Binding DateInfoText}" FontSize="12" Foreground="#2563EB" FontWeight="Bold"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -577,11 +577,11 @@
                             <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                                 <StackPanel Margin="0,0,4,0">
                                     <!-- [편의 개선] 오늘 남은 실질 가용 현금 히어로(Hero) 카드 -->
-                                    <Border CornerRadius="14" Padding="18,16" Margin="0,0,0,12" BorderBrush="#6EE7B7" BorderThickness="1.5">
+                                    <Border CornerRadius="14" Padding="18,16" Margin="0,0,0,12" BorderBrush="#B36EE7B7" BorderThickness="1.5">
                                         <Border.Background>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                <GradientStop Color="#6EF0FDF4" Offset="0"/>
-                                                <GradientStop Color="#66DCFCE7" Offset="1"/>
+                                                <GradientStop Color="#99F0FDF4" Offset="0"/>
+                                                <GradientStop Color="#8CDCFCE7" Offset="1"/>
                                             </LinearGradientBrush>
                                         </Border.Background>
                                         <Border.Effect>
@@ -590,7 +590,7 @@
                                         <StackPanel>
                                             <DockPanel>
                                                 <TextBlock Text="✨ 오늘 남은 실질 가용 현금" FontSize="12.5" FontWeight="Bold" Foreground="#047857" VerticalAlignment="Center"/>
-                                                <Border Background="#FFFFFF" CornerRadius="10" Padding="8,2" HorizontalAlignment="Right" BorderBrush="#A7F3D0" BorderThickness="1">
+                                                <Border Background="#CCFFFFFF" CornerRadius="10" Padding="8,2" HorizontalAlignment="Right" BorderBrush="#A7F3D0" BorderThickness="1">
                                                     <TextBlock Text="1,000원 단위 절사" FontSize="10" FontWeight="Bold" Foreground="#059669"/>
                                                 </Border>
                                             </DockPanel>
@@ -658,7 +658,7 @@
                                             </StackPanel>
 
                                             <!-- [시각화] 월말 목표 잔고 안전도 게이지 -->
-                                            <Border Background="#F8FAFC" CornerRadius="10" Padding="10,9" Margin="0,12,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                                            <Border Background="#80F8FAFC" CornerRadius="10" Padding="10,9" Margin="0,12,0,0" BorderBrush="#99E2E8F0" BorderThickness="1">
                                                 <StackPanel>
                                                     <DockPanel Margin="0,0,0,5">
                                                         <TextBlock Text="🛡️ 목표 방어선 안전도" FontSize="11.5" FontWeight="Bold" Foreground="#334155"/>
@@ -832,7 +832,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="이체 방향" Foreground="#1E293B" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,10,0"/>
-                                            <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="8" Padding="2" Height="32" BorderBrush="#E2E8F0" BorderThickness="1">
+                                            <Border Grid.Column="1" Background="#99F1F5F9" CornerRadius="8" Padding="2" Height="32" BorderBrush="#99E2E8F0" BorderThickness="1">
                                                 <UniformGrid Columns="2">
                                                     <Button Content="📤 통장 → 계좌" Command="{Binding SetTransferDirectionCommand}" CommandParameter="출금"
                                                             FontSize="11.5" FontWeight="Bold" Margin="1" Cursor="Hand" ToolTip="통장에서 카카오페이머니 또는 키움증권계좌로 보냅니다.">
@@ -887,7 +887,7 @@
                                                      Height="36" FontSize="13.5" Margin="0,0,8,0"/>
 
                                             <!-- 결제/입금 수단 세그먼트 -->
-                                            <Border Grid.Row="1" Grid.Column="1" Background="#F1F5F9" CornerRadius="8" Padding="2" Height="36" Margin="0,0,8,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                                            <Border Grid.Row="1" Grid.Column="1" Background="#99F1F5F9" CornerRadius="8" Padding="2" Height="36" Margin="0,0,8,0" BorderBrush="#99E2E8F0" BorderThickness="1">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
                                                         <Setter Property="Visibility" Value="Visible"/>
@@ -948,7 +948,7 @@
                                             </Border>
 
                                             <!-- 이체 대상 계좌 세그먼트 -->
-                                            <Border Grid.Row="1" Grid.Column="1" Background="#F1F5F9" CornerRadius="8" Padding="2" Height="36" Margin="0,0,8,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                                            <Border Grid.Row="1" Grid.Column="1" Background="#99F1F5F9" CornerRadius="8" Padding="2" Height="36" Margin="0,0,8,0" BorderBrush="#99E2E8F0" BorderThickness="1">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -1017,14 +1017,15 @@
                                 </Border>
 
                                 <!-- 오늘 거래 내역 DataGrid -->
-                                <Border Grid.Row="1" Style="{StaticResource GlassCard}" Padding="6" Margin="0,0,0,8">
+                                <Border Grid.Row="1" Style="{StaticResource GlassCard}" Padding="6" Margin="0,0,0,8" Background="#73FFFFFF">
                                     <DataGrid x:Name="DgTodayExpenses" ItemsSource="{Binding TodayExpenses}"
                                               SelectedItem="{Binding SelectedTodayExpense, Mode=TwoWay}"
                                               SelectionMode="Single" SelectionUnit="FullRow"
                                               AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
-                                              Background="Transparent" Foreground="#334155" RowBackground="#F8FFFFFF" AlternatingRowBackground="#F8FAFC"
+                                              FontSize="12.5"
+                                              Background="Transparent" Foreground="#0F172A" RowBackground="#26FFFFFF" AlternatingRowBackground="#40F8FAFC"
                                               BorderThickness="0" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                              HorizontalGridLinesBrush="#F1F5F9">
+                                              HorizontalGridLinesBrush="#80CBD5E1">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="시간" Binding="{Binding Time}" Width="60"/>
                                             <DataGridTextColumn Header="구분" Binding="{Binding ItemType}" Width="55">
@@ -1068,34 +1069,37 @@
                                 </Border>
 
                                 <!-- 하단 바 -->
-                                <Grid Grid.Row="2" Margin="0,4,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
+                                <Border Grid.Row="2" Background="#99FFFFFF" CornerRadius="10" Padding="10,7" Margin="0,2,0,0"
+                                        BorderBrush="#B3FFFFFF" BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
 
-                                    <Button Grid.Column="0" Content="선택 항목 삭제" Command="{Binding DeleteTodayExpenseCommand}"
-                                            CommandParameter="{Binding ElementName=DgTodayExpenses, Path=SelectedItem}"
-                                            Background="#FFE4E6" Foreground="#BE123C" Padding="14,7" FontSize="12"
-                                            HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="0" Content="선택 항목 삭제" Command="{Binding DeleteTodayExpenseCommand}"
+                                                CommandParameter="{Binding ElementName=DgTodayExpenses, Path=SelectedItem}"
+                                                Background="#FFE4E6" Foreground="#BE123C" Padding="14,7" FontSize="12"
+                                                HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-                                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Margin="0,2,12,2">
-                                            <TextBlock Text="오늘 현금:" Foreground="#1E293B" FontSize="11.5" Margin="0,0,4,0"/>
-                                            <TextBlock Text="{Binding SpentTodayCash, StringFormat='-{0:N0}원'}" Foreground="#E11D48" FontWeight="Bold" FontSize="11.5" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{Binding IncomeTodayCash, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="11.5"/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,2,12,2">
-                                            <TextBlock Text="포인트/머니:" Foreground="#1E293B" FontSize="11.5" Margin="0,0,4,0"/>
-                                            <TextBlock Text="{Binding SpentTodayPoints, StringFormat='-{0:N0}원'}" Foreground="#0284C7" FontWeight="Bold" FontSize="11.5" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{Binding IncomeTodayPoints, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="11.5"/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
-                                            <TextBlock Text="이체:" Foreground="#1E293B" FontSize="11.5" Margin="0,0,4,0"/>
-                                            <TextBlock Text="{Binding TransferTodayTotal, StringFormat='{}{0:N0}원'}" Foreground="#7C3AED" FontWeight="Bold" FontSize="11.5"/>
-                                        </StackPanel>
-                                    </WrapPanel>
-                                </Grid>
+                                        <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Margin="0,2,12,2">
+                                                <TextBlock Text="오늘 현금:" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" Margin="0,0,4,0"/>
+                                                <TextBlock Text="{Binding SpentTodayCash, StringFormat='-{0:N0}원'}" Foreground="#E11D48" FontWeight="Bold" FontSize="12" Margin="0,0,6,0"/>
+                                                <TextBlock Text="{Binding IncomeTodayCash, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="12"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,2,12,2">
+                                                <TextBlock Text="포인트/머니:" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" Margin="0,0,4,0"/>
+                                                <TextBlock Text="{Binding SpentTodayPoints, StringFormat='-{0:N0}원'}" Foreground="#0284C7" FontWeight="Bold" FontSize="12" Margin="0,0,6,0"/>
+                                                <TextBlock Text="{Binding IncomeTodayPoints, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="12"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
+                                                <TextBlock Text="이체:" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" Margin="0,0,4,0"/>
+                                                <TextBlock Text="{Binding TransferTodayTotal, StringFormat='{}{0:N0}원'}" Foreground="#7C3AED" FontWeight="Bold" FontSize="12"/>
+                                            </StackPanel>
+                                        </WrapPanel>
+                                    </Grid>
+                                </Border>
                             </Grid>
                         </Grid>
                     </TabItem>
@@ -1240,25 +1244,27 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
 
-                                <Grid Grid.Row="0" Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
+                                <Border Grid.Row="0" Style="{StaticResource GlassCard}" Padding="14,10" Margin="0,0,0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
-                                        <TextBlock Text="📑 월간 고정지출 체크리스트" FontSize="15" FontWeight="Bold" Foreground="#1E293B"/>
-                                        <TextBlock Text="매월 1일 완료 체크가 자동으로 안전하게 해제됩니다." FontSize="11.5" Foreground="#1E293B" TextWrapping="Wrap"/>
-                                    </StackPanel>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="📑 월간 고정지출 체크리스트" FontSize="15" FontWeight="Bold" Foreground="#0F172A"/>
+                                            <TextBlock Text="매월 1일 완료 체크가 자동으로 안전하게 해제됩니다." FontSize="12" Foreground="#334155" TextWrapping="Wrap"/>
+                                        </StackPanel>
 
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Button Content="🔄 체크 초기화" Command="{Binding ResetFixedExpensesCommand}"
-                                                Background="#FFF7ED" Foreground="#C2410C" Padding="11,6" Margin="0,0,8,0" FontSize="12"
-                                                Cursor="Hand" ToolTip="이번 달 고정지출을 모두 미납(체크 해제) 상태로 초기화합니다."/>
-                                        <Button Content="+ 항목 추가" Command="{Binding AddFixedExpenseCommand}"
-                                                Background="#3B82F6" Foreground="#FFFFFF" Padding="13,6" FontSize="12" Cursor="Hand"/>
-                                    </StackPanel>
-                                </Grid>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="🔄 체크 초기화" Command="{Binding ResetFixedExpensesCommand}"
+                                                    Background="#FFF7ED" Foreground="#C2410C" Padding="11,6" Margin="0,0,8,0" FontSize="12"
+                                                    Cursor="Hand" ToolTip="이번 달 고정지출을 모두 미납(체크 해제) 상태로 초기화합니다."/>
+                                            <Button Content="+ 항목 추가" Command="{Binding AddFixedExpenseCommand}"
+                                                    Background="#3B82F6" Foreground="#FFFFFF" Padding="13,6" FontSize="12" Cursor="Hand"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
 
                                 <!-- [시각화] 고정지출 납부 완료 진행률 바 카드 -->
                                 <Border Grid.Row="1" Style="{StaticResource GlassCard}" Padding="14,12" Margin="0,0,0,10">
@@ -1278,7 +1284,7 @@
                                         <ItemsControl ItemsSource="{Binding FixedExpenses}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="#F8FAFC" CornerRadius="8" Padding="6,4" Margin="0,0,0,5" BorderBrush="#E2E8F0" BorderThickness="1">
+                                                    <Border Background="#80F8FAFC" CornerRadius="8" Padding="6,4" Margin="0,0,0,5" BorderBrush="#99E2E8F0" BorderThickness="1">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="*"/>
@@ -1290,10 +1296,10 @@
                                                             <TextBox Grid.Column="0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                                                                      ToolTip="{Binding Name}"
                                                                      Padding="8,3"
-                                                                     HorizontalContentAlignment="Left" Margin="0,0,6,0" Background="#FFFFFF"/>
+                                                                     HorizontalContentAlignment="Left" Margin="0,0,6,0" Background="#B8FFFFFF"/>
 
                                                             <TextBox Grid.Column="1" Text="{Binding Amount, Converter={StaticResource CurrencyConv}, UpdateSourceTrigger=LostFocus}"
-                                                                     Margin="0,0,6,0" Background="#FFFFFF"/>
+                                                                     Margin="0,0,6,0" Background="#B8FFFFFF"/>
 
                                                             <CheckBox Grid.Column="2" Content="완료" IsChecked="{Binding IsPaid}"
                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -1372,24 +1378,24 @@
 
                             <!-- [시각화] 월간 요약 카드 6개 3×2 시원한 배치 -->
                             <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,4">
-                                <Border Style="{StaticResource GlassCard}" Background="#78ECFDF5" BorderBrush="#A7F3D0" Margin="0,0,8,8" Padding="14,12">
+                                <Border Style="{StaticResource GlassCard}" Background="#99ECFDF5" BorderBrush="#B3A7F3D0" Margin="0,0,8,8" Padding="14,12">
                                     <StackPanel>
-                                        <TextBlock Text="{Binding HistoryIncomeCardTitle}" FontSize="11.5" Foreground="#047857" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding MonthTotalIncome, StringFormat='{}{0:N0}원'}" FontSize="18" FontWeight="ExtraBold" Foreground="#059669" Margin="0,4,0,0"/>
+                                        <TextBlock Text="{Binding HistoryIncomeCardTitle}" FontSize="12" Foreground="#047857" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding MonthTotalIncome, StringFormat='{}{0:N0}원'}" FontSize="18.5" FontWeight="ExtraBold" Foreground="#059669" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource GlassCard}" Background="#78FFF1F2" BorderBrush="#FECDD3" Margin="0,0,8,8" Padding="14,12">
+                                <Border Style="{StaticResource GlassCard}" Background="#99FFF1F2" BorderBrush="#B3FECDD3" Margin="0,0,8,8" Padding="14,12">
                                     <StackPanel>
-                                        <TextBlock Text="{Binding HistorySpentCardTitle}" FontSize="11.5" Foreground="#BE123C" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding MonthTotalSpent, StringFormat='{}{0:N0}원'}" FontSize="18" FontWeight="ExtraBold" Foreground="#E11D48" Margin="0,4,0,0"/>
+                                        <TextBlock Text="{Binding HistorySpentCardTitle}" FontSize="12" Foreground="#BE123C" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding MonthTotalSpent, StringFormat='{}{0:N0}원'}" FontSize="18.5" FontWeight="ExtraBold" Foreground="#E11D48" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource GlassCard}" Background="#78FFFBEB" BorderBrush="#FDE68A" Margin="0,0,0,8" Padding="14,12">
+                                <Border Style="{StaticResource GlassCard}" Background="#99FFFBEB" BorderBrush="#B3FDE68A" Margin="0,0,0,8" Padding="14,12">
                                     <StackPanel>
-                                        <TextBlock Text="일평균 현금 지출" FontSize="11.5" Foreground="#B45309" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding MonthDailyAvgCash, StringFormat='{}{0:N0}원'}" FontSize="18" FontWeight="ExtraBold" Foreground="#D97706" Margin="0,4,0,0"/>
+                                        <TextBlock Text="일평균 현금 지출" FontSize="12" Foreground="#B45309" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding MonthDailyAvgCash, StringFormat='{}{0:N0}원'}" FontSize="18.5" FontWeight="ExtraBold" Foreground="#D97706" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
 
@@ -1451,14 +1457,15 @@
                             </Border>
 
                             <!-- 월간 전체 히스토리 DataGrid -->
-                            <Border Grid.Row="3" Style="{StaticResource GlassCard}" Padding="6" Margin="0,0,0,8">
+                            <Border Grid.Row="3" Style="{StaticResource GlassCard}" Padding="6" Margin="0,0,0,8" Background="#73FFFFFF">
                                 <DataGrid x:Name="DgHistoryExpenses" ItemsSource="{Binding MonthlyHistoryExpenses}"
                                           SelectedItem="{Binding SelectedHistoryExpense, Mode=TwoWay}"
                                           SelectionMode="Single" SelectionUnit="FullRow"
                                           AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
-                                          Background="Transparent" Foreground="#334155" RowBackground="#F8FFFFFF" AlternatingRowBackground="#F8FAFC"
+                                          FontSize="12.5"
+                                          Background="Transparent" Foreground="#0F172A" RowBackground="#26FFFFFF" AlternatingRowBackground="#40F8FAFC"
                                           BorderThickness="0" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                          HorizontalGridLinesBrush="#F1F5F9">
+                                          HorizontalGridLinesBrush="#80CBD5E1">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="날짜" Binding="{Binding Date}" Width="98"/>
                                         <DataGridTextColumn Header="시간" Binding="{Binding Time}" Width="60"/>
@@ -1503,35 +1510,38 @@
                             </Border>
 
                             <!-- 하단 삭제 제어 및 월간 합산 바 -->
-                            <Grid Grid.Row="4" Margin="0,4,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                            <Border Grid.Row="4" Background="#99FFFFFF" CornerRadius="10" Padding="10,7" Margin="0,2,0,0"
+                                    BorderBrush="#B3FFFFFF" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
 
-                                <Button Grid.Column="0" Content="선택 항목 삭제" Command="{Binding DeleteHistoryExpenseCommand}"
-                                        CommandParameter="{Binding ElementName=DgHistoryExpenses, Path=SelectedItem}"
-                                        Background="#FFE4E6" Foreground="#BE123C" Padding="14,7" FontSize="12"
-                                        HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="0" Content="선택 항목 삭제" Command="{Binding DeleteHistoryExpenseCommand}"
+                                            CommandParameter="{Binding ElementName=DgHistoryExpenses, Path=SelectedItem}"
+                                            Background="#FFE4E6" Foreground="#BE123C" Padding="14,7" FontSize="12"
+                                            HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-                                <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
-                                        <TextBlock Text="월간 현금:" Foreground="#1E293B" FontSize="11.5" Margin="0,0,4,0"/>
-                                        <TextBlock Text="{Binding MonthCashSpent, StringFormat='-{0:N0}원'}" Foreground="#E11D48" FontWeight="Bold" FontSize="11.5" Margin="0,0,6,0"/>
-                                        <TextBlock Text="{Binding MonthCashIncome, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="11.5"/>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
-                                        <TextBlock Text="포인트/머니:" Foreground="#1E293B" FontSize="11.5" Margin="0,0,4,0"/>
-                                        <TextBlock Text="{Binding MonthPointSpent, StringFormat='-{0:N0}원'}" Foreground="#0284C7" FontWeight="Bold" FontSize="11.5" Margin="0,0,6,0"/>
-                                        <TextBlock Text="{Binding MonthPointIncome, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="11.5"/>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
-                                        <TextBlock Text="이체:" Foreground="#1E293B" FontSize="11.5" Margin="0,0,4,0"/>
-                                        <TextBlock Text="{Binding MonthTransferTotal, StringFormat='{}{0:N0}원'}" Foreground="#7C3AED" FontWeight="Bold" FontSize="11.5"/>
-                                    </StackPanel>
-                                    <TextBlock Text="* 삭제 시 즉시 재계산 반영" Foreground="#334155" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
-                                </WrapPanel>
-                            </Grid>
+                                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
+                                            <TextBlock Text="월간 현금:" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" Margin="0,0,4,0"/>
+                                            <TextBlock Text="{Binding MonthCashSpent, StringFormat='-{0:N0}원'}" Foreground="#E11D48" FontWeight="Bold" FontSize="12" Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding MonthCashIncome, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="12"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
+                                            <TextBlock Text="포인트/머니:" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" Margin="0,0,4,0"/>
+                                            <TextBlock Text="{Binding MonthPointSpent, StringFormat='-{0:N0}원'}" Foreground="#0284C7" FontWeight="Bold" FontSize="12" Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding MonthPointIncome, StringFormat='+{0:N0}원'}" Foreground="#059669" FontWeight="Bold" FontSize="12"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2,14,2">
+                                            <TextBlock Text="이체:" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" Margin="0,0,4,0"/>
+                                            <TextBlock Text="{Binding MonthTransferTotal, StringFormat='{}{0:N0}원'}" Foreground="#7C3AED" FontWeight="Bold" FontSize="12"/>
+                                        </StackPanel>
+                                        <TextBlock Text="* 삭제 시 즉시 재계산 반영" Foreground="#334155" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center"/>
+                                    </WrapPanel>
+                                </Grid>
+                            </Border>
                         </Grid>
                     </TabItem>
                 </TabControl>
